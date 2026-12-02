@@ -17,6 +17,11 @@ for company in $COMPANIES; do
     pdf="$OUT/$company-$report.pdf"
     "$CHROME" --headless --disable-gpu --no-pdf-header-footer --virtual-time-budget=5000 \
       --print-to-pdf="$pdf" "file://$ROOT/index.html?company=$company&report=$report" >/dev/null 2>&1
+    if [ ! -s "$pdf" ]; then
+      printf "FAIL  %-22s %-15s (no PDF produced)\n" "$company" "$report"
+      fail=1
+      continue
+    fi
     pages=$(pdfinfo "$pdf" | awk '/^Pages:/ {print $2}')
     if [ "$pages" -le "${MAX[$report]}" ]; then
       printf "OK    %-22s %-15s %2s page(s) (max %s)\n" "$company" "$report" "$pages" "${MAX[$report]}"

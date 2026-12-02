@@ -9,6 +9,8 @@ Open `index.html` in Chrome or Edge. Pick a company and a report, click **Genera
 Without an API key, reports use pre-written text (a banner says so on screen). To use live text, open **Settings**,
 paste a dedicated low-spend-limit Claude API key and click **Save key**. The key stays in this browser only; **Clear key** removes it.
 
+When opened from disk, all local HTML files in the same browser profile share storage, so use a dedicated low-limit key and click Clear key after the demo.
+
 Direct link: `index.html?company=sunpeak-solar&report=caseAssessment` generates immediately.
 
 ## Test
