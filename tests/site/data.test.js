@@ -13,9 +13,27 @@
     T.assertEqual(D().casesFor("nope").length, 0);
   });
 
-  T.test("data: search is name-contains, case-insensitive, min 2 chars", () => {
+  T.test("data: one letter matches names starting with it", () => {
     load();
-    T.assertEqual(D().search("b").length, 0);
+    const hits = D().search("b");
+    T.assert(hits.length > 0, "one letter finds companies");
+    hits.forEach(c => T.assert(/^b/i.test(CIV.ui.displayName(c.name)), c.name + " starts with b"));
+    T.assertEqual(D().search("B").length, hits.length, "case-insensitive");
+    T.assertEqual(D().filter({ q: "b" }).length, hits.length, "companies list filters on one letter");
+  });
+
+  T.test("data: names starting with the query rank first", () => {
+    load();
+    const all = D().companies.filter(c => /caller/i.test(c.name));
+    const hits = D().search("cal");
+    T.assert(hits.length >= 1);
+    const starts = hits.map(c => /^cal/i.test(CIV.ui.displayName(c.name)));
+    T.assert(starts.indexOf(false) < 0 || starts.lastIndexOf(true) < starts.indexOf(false), "prefix matches before other matches");
+    T.assert(all.length >= 0);
+  });
+
+  T.test("data: search is name-contains, case-insensitive", () => {
+    load();
     T.assertEqual(D().search("").length, 0);
     T.assertEqual(D().search("CALLER").map(c => c.id).join(), "big-caller");
     T.assertEqual(D().search("lender").map(c => c.id).join(), "quiet-lender");

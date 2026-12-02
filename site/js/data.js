@@ -75,24 +75,28 @@
   D.get = id => (id && Object.prototype.hasOwnProperty.call(D.byId, id) ? D.byId[id] : null);
   D.casesFor = id => (D.cases && D.cases[id]) || [];
 
-  // Name contains q (case-insensitive, punctuation ignored), ranked by suit count.
+  // One character: names starting with it. Two or more: name contains q.
+  // Case-insensitive, punctuation ignored. Names starting with q rank first, then by suit count.
   D.search = function (q, limit) {
     const k = norm(q);
-    if (k.length < 2) return [];
+    if (!k.length) return [];
     const raw = String(q).trim().toLowerCase();
     const out = [];
     for (let i = 0; i < D.companies.length; i++) {
       const c = D.companies[i];
-      if (keys[i].indexOf(k) >= 0 || String(c.name).toLowerCase().indexOf(raw) >= 0) out.push(c);
+      const name = String(c.name).toLowerCase();
+      const prefix = keys[i].indexOf(k) === 0 || name.indexOf(raw) === 0;
+      if (prefix || (k.length >= 2 && (keys[i].indexOf(k) >= 0 || name.indexOf(raw) >= 0))) out.push({ c, prefix });
     }
-    out.sort((a, b) => b.n - a.n || String(a.name).localeCompare(String(b.name)));
-    return limit ? out.slice(0, limit) : out;
+    out.sort((a, b) => (b.prefix - a.prefix) || b.c.n - a.c.n || String(a.c.name).localeCompare(String(b.c.name)));
+    const rows = out.map(o => o.c);
+    return limit ? rows.slice(0, limit) : rows;
   };
 
   // Companies list filter. opts: {q, level, sector, state, sort}. "none" matches a missing value.
   D.filter = function (opts) {
     const o = opts || {};
-    let rows = o.q && norm(o.q).length >= 2 ? D.search(o.q) : D.companies.slice();
+    let rows = o.q && norm(o.q).length ? D.search(o.q) : D.companies.slice();
     const match = (v, want) => !want || (want === "none" ? v == null : v === want);
     rows = rows.filter(c => match(c.level, o.level) && match(c.sector, o.sector) && match(c.state, o.state));
     const byName = (a, b) => CIV.ui.displayName(a.name).localeCompare(CIV.ui.displayName(b.name));

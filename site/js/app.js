@@ -91,7 +91,7 @@
     const q = input.value;
     const mode = input.getAttribute("data-search");
     const matches = D.search(q, 8);
-    if (q.trim().length < 2) { closeDropdowns(); return; }
+    if (!q.trim().length) { closeDropdowns(); return; }
     const dd = dropdown(input);
     closeDropdowns(dd);
     input.setAttribute("aria-expanded", "true");
@@ -139,7 +139,7 @@
     if (e.target.matches && e.target.matches("[data-search]")) showMatches(e.target);
   });
   document.addEventListener("focusin", e => {
-    if (e.target.matches && e.target.matches("[data-search]") && e.target.value.trim().length >= 2) showMatches(e.target);
+    if (e.target.matches && e.target.matches("[data-search]") && e.target.value.trim().length) showMatches(e.target);
   });
   document.addEventListener("keydown", e => {
     const t = e.target;

@@ -40,7 +40,7 @@
 
   function results(s) {
     const D = CIV.data;
-    const short = s.q && s.q.replace(/[^a-z0-9]/gi, "").length < 2;
+    const short = s.q && !s.q.replace(/[^a-z0-9]/gi, "").length;
     const rows = D.filter(short ? Object.assign({}, s, { q: "" }) : s);
     const pages = Math.max(1, Math.ceil(rows.length / PER_PAGE));
     const page = Math.min(s.page, pages);
@@ -48,7 +48,7 @@
     const filtered = s.q || s.level || s.sector || s.state;
 
     let head = '<div class="count"><span><b>' + ui.num(rows.length) + "</b> " + (rows.length === 1 ? "company" : "companies") + "</span>" +
-      (short ? '<span class="muted">Type at least 2 characters to search</span>' : "") +
+      (short ? '<span class="muted">Type a letter or number to search</span>' : "") +
       (filtered ? ' <a class="clear" href="' + CIV.router.href("/companies") + '">Clear filters</a>' : "") + "</div>";
     if (!rows.length) {
       return head + '<div class="panel empty"><p>No companies match ' +
