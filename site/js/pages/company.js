@@ -164,10 +164,10 @@
 
   function signalPanel(c) {
     return '<div class="panel">' +
-      '<div class="hd"><h2>Why ' + esc(c.level) + "</h2><span>signal level as of " + esc(ui.fmtDate(CIV.data.meta.snapshot)) + "</span></div>" +
+      '<div class="hd"><h2>Why ' + esc(ui.levelLabel(c.level).toLowerCase()) + "</h2><span>risk of another TCPA lawsuit, as of " + esc(ui.fmtDate(CIV.data.meta.snapshot)) + "</span></div>" +
       '<ul class="factors">' + (c.factors || []).map(f =>
-        '<li><span class="dot dot-' + ui.levelClass(f.level) + '" title="' + esc(f.level) + '"></span><div><b>' + esc(f.name) +
-        ' <em class="lv-' + ui.levelClass(f.level) + '">' + esc(f.level) + "</em></b><p>" + esc(f.reason) + "</p></div></li>").join("") +
+        '<li><span class="dot dot-' + ui.levelClass(f.level) + '" title="' + esc(ui.levelLabel(f.level)) + '"></span><div><b>' + esc(f.name) +
+        ' <em class="lv-' + ui.levelClass(f.level) + '">' + esc(ui.levelLabel(f.level)) + "</em></b><p>" + esc(f.reason) + "</p></div></li>").join("") +
       "</ul></div>";
   }
 

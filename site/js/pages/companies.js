@@ -32,9 +32,9 @@
   }
   function href(s) { return CIV.router.href("/companies", toQuery(s)); }
 
-  function options(list, current, allLabel, missing) {
+  function options(list, current, allLabel, missing, labelOf) {
     return '<option value="">' + esc(allLabel) + "</option>" +
-      list.map(v => '<option value="' + esc(v) + '"' + (v === current ? " selected" : "") + ">" + esc(v) + "</option>").join("") +
+      list.map(v => '<option value="' + esc(v) + '"' + (v === current ? " selected" : "") + ">" + esc(labelOf ? labelOf(v) : v) + "</option>").join("") +
       (missing ? '<option value="none"' + (current === "none" ? " selected" : "") + ">Not recorded</option>" : "");
   }
 
@@ -56,7 +56,7 @@
         '<p><a class="btn quiet" href="' + CIV.router.href("/companies") + '">Show all companies</a></p></div>';
     }
     const table = '<div class="panel flush"><div class="scroll"><table class="list"><thead><tr>' +
-      '<th>Company</th><th>Level</th><th class="c-state">State</th><th class="num">Suits</th><th class="num c-class">Class</th><th>Newest suit</th><th class="go"></th></tr></thead><tbody>' +
+      '<th>Company</th><th>Lawsuit risk</th><th class="c-state">State</th><th class="num">Suits</th><th class="num c-class">Class</th><th>Newest suit</th><th class="go"></th></tr></thead><tbody>' +
       slice.map(c => {
         const url = CIV.router.href("/company/" + c.id);
         return '<tr data-href="' + esc(url) + '"><td class="co"><a href="' + esc(url) + '">' + esc(ui.displayName(c.name)) + "</a><small>" +
@@ -97,11 +97,13 @@
     return '<section class="pagehead"><div class="wrap">' +
       "<h1>Companies</h1>" +
       "<p>Every company sued in federal court under the TCPA, " + ui.num(D.companies.length) + " in all. Data through " + esc(ui.fmtDate(D.meta.snapshot)) + ".</p>" +
+      '<p class="muted">Lawsuit risk is how likely a company is to be sued again under the TCPA (the U.S. law on unwanted calls and texts), ' +
+      "based on how often and how recently it has been sued, repeat plaintiffs or law firms, and class actions. It is not a finding that the company broke the law.</p>" +
       "</div></section>" +
       '<div class="wrap page-pad">' +
       '<form class="filters" id="co-filters" role="search" onsubmit="return false">' +
       '<label class="f-q"><span>Search</span><input type="search" name="q" value="' + esc(s.q) + '" placeholder="Company name, e.g. bank" autocomplete="off"></label>' +
-      '<label><span>Level</span><select name="level">' + options(ui.LEVELS, s.level, "All levels") + "</select></label>" +
+      '<label><span>Lawsuit risk</span><select name="level">' + options(ui.LEVELS, s.level, "All risk levels", false, ui.levelLabel) + "</select></label>" +
       '<label class="f-wide"><span>Industry sector</span><select name="sector">' + options(sec.values, s.sector, "All sectors", sec.missing) + "</select></label>" +
       '<label><span>State</span><select name="state">' + options(sts.values, s.state, "All states", sts.missing) + "</select></label>" +
       '<label><span>Sort by</span><select name="sort">' + SORTS.map(o => '<option value="' + o[0] + '"' + (o[0] === s.sort ? " selected" : "") + ">" + o[1] + "</option>").join("") + "</select></label>" +

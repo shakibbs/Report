@@ -16,15 +16,15 @@
       h1 = "Your watchlist is empty";
       sub = "Add companies from any company page, or from the search box above.";
     } else {
-      h1 = ui.num(mix.Elevated) + " of your " + ui.num(M) + " " + (M === 1 ? "company is" : "companies are") + " Elevated";
+      h1 = ui.num(mix.Elevated) + " of your " + ui.num(M) + " " + (M === 1 ? "company is" : "companies are") + " high risk";
       sub = mix.Elevated
-        ? "Elevated means recent or repeated TCPA suits, a repeat plaintiff or law firm, or a class action in the last two years."
-        : "None of the companies you watch shows an Elevated lawsuit signal right now.";
+        ? "High risk means a company is likely to be sued again under the TCPA: it has recent or repeated suits, a repeat plaintiff or law firm, or a class action in the last two years."
+        : "None of the companies you watch is at high risk of another TCPA lawsuit right now.";
     }
     const bar = M
       ? '<div class="mix">' + ui.LEVELS.filter(l => mix[l]).map(l =>
           '<i class="mx-' + ui.levelClass(l) + '" style="flex:' + mix[l] + '"></i>').join("") + "</div>" +
-        '<div class="mixkey">' + ui.LEVELS.map(l => '<span class="mk-' + ui.levelClass(l) + '"><i></i>' + l + " <b>" + mix[l] + "</b></span>").join("") + "</div>"
+        '<div class="mixkey">' + ui.LEVELS.map(l => '<span class="mk-' + ui.levelClass(l) + '"><i></i>' + ui.levelLabel(l) + " <b>" + mix[l] + "</b></span>").join("") + "</div>"
       : "";
     return '<section class="hero"><div class="wrap">' +
       '<div class="crumb">Dashboard · Demo watchlist</div>' +
@@ -65,7 +65,7 @@
     }).join("");
     return '<div class="panel"><div class="hd"><h2>Your watchlist</h2><span>' + ui.plural(rows.length, "company", "companies") + " · saved in this browser</span></div>" +
       addBox() +
-      '<div class="scroll"><table class="list watch"><thead><tr><th>Company</th><th>Level</th><th>Newest suit</th><th class="num">Suits 24 mo</th><th>' +
+      '<div class="scroll"><table class="list watch"><thead><tr><th>Company</th><th>Lawsuit risk</th><th>Newest suit</th><th class="num">Suits 24 mo</th><th>' +
       years[0] + "–" + String(years[years.length - 1]).slice(2) + "</th><th></th></tr></thead><tbody>" + body + "</tbody></table></div></div>";
   }
 

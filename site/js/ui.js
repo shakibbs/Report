@@ -104,13 +104,18 @@
   }
 
   // ---------- levels ----------
+  // Data and URLs keep the internal values (Elevated / Watch / Clear); people see the labels.
   const LEVELS = ["Elevated", "Watch", "Clear"];
+  const LEVEL_LABELS = { Elevated: "High risk", Watch: "Medium risk", Clear: "Low risk" };
   function levelClass(level) {
     return LEVELS.indexOf(level) >= 0 ? level.toLowerCase() : "clear";
   }
+  function levelLabel(level) {
+    return LEVEL_LABELS[LEVELS.indexOf(level) >= 0 ? level : "Clear"];
+  }
   function levelBadge(level, extra) {
     const l = LEVELS.indexOf(level) >= 0 ? level : "Clear";
-    return '<span class="lvl lvl-' + levelClass(l) + (extra ? " " + extra : "") + '">' + l + "</span>";
+    return '<span class="lvl lvl-' + levelClass(l) + (extra ? " " + extra : "") + '">' + levelLabel(l) + "</span>";
   }
 
   // ---------- outcomes ----------
@@ -174,7 +179,7 @@
 
   CIV.ui = {
     esc, fmtDate, fmtMonth, year, daysBetween, parseIso, num, pct, money, plural, nr, NR,
-    displayName, levelBadge, levelClass, LEVELS,
+    displayName, levelBadge, levelClass, levelLabel, LEVELS,
     OUTCOMES, outcomeBucket, outcomeChip, obar, yearBars, sparkBars,
     court, caseType, ordinal
   };

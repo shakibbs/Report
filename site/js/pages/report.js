@@ -16,7 +16,7 @@
       { type: "caseAssessment", label: "Case Assessment", audience: "Defense firms", pages: "3–5 pages",
         desc: "Full case history, repeat litigants and law firms, and outcome odds." },
       { type: "signalCard", label: "Signal Card", audience: "Insurers", pages: "1 page",
-        desc: "For insurers: lawsuit signal level now and the factors behind it." },
+        desc: "For insurers: lawsuit risk level now and the factors behind it." },
       { type: "peMemo", label: "PE Diligence Memo", audience: "Private equity", pages: "2–3 pages",
         desc: "Exposure summary, litigation history and questions for management." },
       { type: "remediation", label: "Remediation Plan", audience: "The company", pages: "2 pages",

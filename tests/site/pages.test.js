@@ -28,10 +28,24 @@
       assertClean(html, c.id);
       assertNoEmptyPanels(html, c.id);
       ["How the suits ended", "Suits per year", "What it’s accused of", "Remediation: fix these first", "Every suit",
-        ">Report</a>", "Similar companies", "Why " + c.level].forEach(h =>
+        ">Report</a>", "Similar companies", "Why " + CIV.ui.levelLabel(c.level).toLowerCase()].forEach(h =>
         T.assert(html.indexOf(h) >= 0, c.id + " missing section " + h));
       T.assert(html.indexOf(CIV.ui.esc(CIV.ui.displayName(c.name))) >= 0, c.id + " shows its name");
     });
+  });
+
+  T.test("level labels: High / Medium / Low risk in place of Elevated / Watch / Clear", () => {
+    load();
+    T.assertEqual(CIV.ui.levelLabel("Elevated"), "High risk");
+    T.assertEqual(CIV.ui.levelLabel("Watch"), "Medium risk");
+    T.assertEqual(CIV.ui.levelLabel("Clear"), "Low risk");
+    T.assertEqual(CIV.ui.levelLabel("bogus"), "Low risk");
+    const html = CIV.pages.company.render(route("#/company/quiet-lender"));
+    T.assert(html.indexOf("Why high risk") >= 0, "why heading");
+    T.assert(html.indexOf(">Medium risk</em>") >= 0, "factor labels");
+    T.assert(!/>(Elevated|Watch|Clear)</.test(html), "internal level names never shown");
+    const dash = CIV.pages.dashboard.render(route("#/"));
+    T.assert(!/>(Elevated|Watch|Clear)</.test(dash) && !/ Elevated\b/.test(dash), "dashboard uses plain labels");
   });
 
   T.test("company page: missing fields show Not recorded", () => {
@@ -94,7 +108,10 @@
     let html = CIV.pages.companies.render(route("#/companies?level=Elevated"));
     assertClean(html, "companies");
     T.assert(html.indexOf("<b>2</b> companies") >= 0, "count");
-    T.assert(html.indexOf('<option value="Elevated" selected>') >= 0, "filter state shown");
+    T.assert(html.indexOf('<option value="Elevated" selected>High risk</option>') >= 0, "filter state shown with its plain label");
+    T.assert(html.indexOf("<span>Lawsuit risk</span>") >= 0 && html.indexOf("<th>Lawsuit risk</th>") >= 0 && html.indexOf("sued again under the TCPA") >= 0, "Risk filter and column");
+    T.assert(html.indexOf(">High risk</span>") >= 0, "badges show the plain label");
+    T.assert(!/>(Elevated|Watch|Clear)</.test(html), "internal level names never shown");
     html = CIV.pages.companies.render(route("#/companies?q=zzzz"));
     T.assert(html.indexOf("No companies match “zzzz”") >= 0);
     html = CIV.pages.companies.render(route("#/companies?q=%3Cbx%3E"));
@@ -116,7 +133,7 @@
     const html = CIV.pages.dashboard.render(route("#/"));
     assertClean(html, "dashboard");
     assertNoEmptyPanels(html, "dashboard");
-    T.assert(html.indexOf("2 of your 3 companies are Elevated") >= 0, "headline");
+    T.assert(html.indexOf("2 of your 3 companies are high risk") >= 0, "headline");
     T.assert(html.indexOf("Latest filings") >= 0 && html.indexOf("Most-sued industries") >= 0);
     T.assert(html.indexOf('data-watch="big-caller"') >= 0, "remove button");
   });
