@@ -115,8 +115,60 @@
     return findBannedWords(value).length === 0;
   }
 
+  function pickSections(source, specs) {
+    const out = {};
+    for (const s of specs) out[s.key] = source[s.key];
+    return out;
+  }
+
+  // Spec §8: no key / HTTP error / network error / refusal → all fallback.
+  // Invalid JSON, missing section or banned word → retry once, then fallback per section.
+  async function generateNarrative(opts) {
+    const specs = SECTIONS[opts.reportType];
+    const fallback = opts.company.fallback[opts.reportType];
+    const allFallback = reason => ({ sections: pickSections(fallback, specs), source: "fallback", notice: NOTICE_ALL, reason });
+
+    if (!opts.apiKey) return allFallback("no API key");
+    const doFetch = opts.fetchImpl || ((url, init) => window.fetch(url, init));
+
+    const live = {};
+    for (let attempt = 0; attempt < 2; attempt++) {
+      let json;
+      try {
+        const res = await doFetch(API_URL, {
+          method: "POST",
+          headers: buildHeaders(opts.apiKey),
+          body: JSON.stringify(buildRequest(opts.reportType, opts.company, opts.scores))
+        });
+        if (!res.ok) return allFallback("API error " + res.status);
+        json = await res.json();
+      } catch (e) {
+        return allFallback("network error");
+      }
+      const parsed = parseResponse(json);
+      if (parsed.refusal) return allFallback("refusal");
+      if (parsed.data) {
+        for (const s of specs) {
+          if (!(s.key in live) && isValidSection(s.kind, parsed.data[s.key])) live[s.key] = parsed.data[s.key];
+        }
+      }
+      if (specs.every(s => s.key in live)) break;
+    }
+
+    const sections = {};
+    let fellBack = 0;
+    for (const s of specs) {
+      if (s.key in live) sections[s.key] = live[s.key];
+      else { sections[s.key] = fallback[s.key]; fellBack++; }
+    }
+    if (fellBack === 0) return { sections, source: "live", notice: null, reason: "live" };
+    if (fellBack === specs.length) return { sections, source: "fallback", notice: NOTICE_ALL, reason: "invalid output after retry" };
+    return { sections, source: "mixed", notice: NOTICE_SOME, reason: "some sections failed checks" };
+  }
+
   CIV.claude = {
     MODEL, API_URL, NOTICE_ALL, NOTICE_SOME, SECTIONS,
-    sectionKeys, findBannedWords, buildSchema, buildRequest, buildHeaders, parseResponse, isValidSection
+    sectionKeys, findBannedWords, buildSchema, buildRequest, buildHeaders, parseResponse, isValidSection,
+    generateNarrative
   };
 })(window.CIV = window.CIV || {});
