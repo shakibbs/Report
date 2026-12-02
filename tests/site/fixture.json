@@ -7,6 +7,7 @@
       "companies": 4,
       "classCases": 3
     },
+    "outcomeCounts": { "drop": 1, "set": 2, "dis": 1, "jdg": 1, "open": 4, "oth": 1 },
     "outcomeShares": {
       "drop": 0.1,
       "set": 0.2,

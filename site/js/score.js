@@ -28,7 +28,8 @@
   function firmsOf(str) {
     const seen = {};
     String(str || "").split(";").forEach(f => {
-      const k = f.trim().toLowerCase().replace(/\s+/g, " ");
+      // "Paronich Law, P.C." and "Paronich Law PC" count as one firm.
+      const k = f.toLowerCase().replace(/[.,'’]/g, "").replace(/\s+/g, " ").trim();
       if (k) seen[k] = true;
     });
     return Object.keys(seen);
