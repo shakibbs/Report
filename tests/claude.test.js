@@ -66,6 +66,41 @@
     T.assertEqual(p.data.summary, "x");
   });
 
+  T.test("claude: parseResponse uses the last text block", () => {
+    const p = CIV.claude.parseResponse({
+      stop_reason: "end_turn",
+      content: [{ type: "text", text: "I cannot help with that." }, { type: "text", text: '{"summary":"final"}' }]
+    });
+    T.assertEqual(p.data.summary, "final");
+  });
+
+  T.test("claude: isValidSection enforces length caps", () => {
+    const v = CIV.claude.isValidSection;
+    T.assert(v("text", "x".repeat(700)), "700 chars ok");
+    T.assert(!v("text", "x".repeat(701)), "701 chars rejected");
+    T.assert(v("list", ["a", "b", "c", "d", "e", "f"]), "6 items ok");
+    T.assert(!v("list", ["a", "b", "c", "d", "e", "f", "g"]), "7 items rejected");
+    T.assert(v("list", ["x".repeat(220)]), "220-char item ok");
+    T.assert(!v("list", ["x".repeat(221)]), "221-char item rejected");
+  });
+
+  T.test("claude: every fallback section passes isValidSection", () => {
+    for (const c of CIV.data.getCompanies()) {
+      for (const r of CIV.reports.map(x => x.type)) {
+        for (const s of CIV.claude.SECTIONS[r]) {
+          T.assert(CIV.claude.isValidSection(s.kind, c.fallback[r][s.key]), c.id + " " + r + "." + s.key);
+        }
+      }
+    }
+  });
+
+  T.test("claude: buildRequest appends an optional note", () => {
+    const c = CIV.data.getCompany("sunpeak-solar");
+    const body = CIV.claude.buildRequest("snapshot", c, CIV.score.scoreCompany(c), "EXTRA NOTE");
+    T.assert(body.messages[0].content.endsWith("EXTRA NOTE"));
+    T.assert(!CIV.claude.buildRequest("snapshot", c, CIV.score.scoreCompany(c)).messages[0].content.includes("EXTRA NOTE"));
+  });
+
   T.test("claude: parseResponse handles refusal and bad JSON", () => {
     T.assertEqual(CIV.claude.parseResponse({ stop_reason: "refusal", content: [] }).refusal, true);
     const bad = CIV.claude.parseResponse({ stop_reason: "end_turn", content: [{ type: "text", text: "not json" }] });

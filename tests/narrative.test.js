@@ -100,6 +100,56 @@
     T.assertEqual(r.sections.managementQuestions.join("|"), "Q1?|Q2?");
   });
 
+  T.test("narrative: over-length text is rejected, retry, then fallback for that section", async () => {
+    const f = fakeFetch([msg({ exposureSummary: "x".repeat(701), managementQuestions: ["Q1?", "Q2?"] })]);
+    const r = await gen(f);
+    T.assertEqual(f.calls.length, 2);
+    T.assertEqual(r.source, "mixed");
+    T.assertEqual(r.sections.exposureSummary, company().fallback.peMemo.exposureSummary);
+  });
+
+  T.test("narrative: second attempt HTTP error keeps first-attempt sections", async () => {
+    const f = fakeFetch([msg({ exposureSummary: "First good.", managementQuestions: [] }), { status: 500, body: {} }]);
+    const r = await gen(f);
+    T.assertEqual(f.calls.length, 2);
+    T.assertEqual(r.source, "mixed");
+    T.assertEqual(r.notice, CIV.claude.NOTICE_SOME);
+    T.assertEqual(r.sections.exposureSummary, "First good.");
+    T.assertEqual(r.sections.managementQuestions.join("|"), company().fallback.peMemo.managementQuestions.join("|"));
+  });
+
+  T.test("narrative: second attempt network error with nothing valid → fallback", async () => {
+    const f = fakeFetch([msg("not json"), new Error("offline")]);
+    const r = await gen(f);
+    T.assertEqual(r.source, "fallback");
+    T.assertEqual(r.notice, CIV.claude.NOTICE_ALL);
+  });
+
+  T.test("narrative: retry message names the rejected sections", async () => {
+    const f = fakeFetch([msg({ exposureSummary: "Fine.", managementQuestions: [] }), msg(GOOD_PE)]);
+    await gen(f);
+    const first = JSON.parse(f.calls[0].init.body).messages[0].content;
+    const second = JSON.parse(f.calls[1].init.body).messages[0].content;
+    T.assert(!first.includes("previous answer"), "first request should have no hint");
+    T.assert(second.includes("rejected for: managementQuestions"), "hint missing");
+    T.assert(!second.includes("rejected for: exposureSummary"), "good section should not be listed");
+  });
+
+  T.test("narrative: request that never resolves is aborted after timeoutMs → fallback", async () => {
+    let signal = null;
+    const hang = (url, init) => new Promise((resolve, reject) => {
+      signal = init.signal;
+      T.assert(init.signal, "signal missing");
+      init.signal.addEventListener("abort", () => reject(new Error("aborted")));
+    });
+    const r = await CIV.claude.generateNarrative({
+      reportType: "peMemo", company: company(), scores: scores(), apiKey: "sk-test", fetchImpl: hang, timeoutMs: 20
+    });
+    T.assertEqual(r.source, "fallback");
+    T.assertEqual(r.reason, "network error");
+    T.assert(signal.aborted, "signal should be aborted");
+  });
+
   T.test("narrative: missing section is filled from the retry", async () => {
     const f = fakeFetch([msg({ exposureSummary: "First.", managementQuestions: [] }), msg(GOOD_PE)]);
     const r = await gen(f);

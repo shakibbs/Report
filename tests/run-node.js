@@ -25,7 +25,7 @@ const TEST_FILES = ["tests/harness.js", "tests/helpers.js"].concat(
     .map(f => "tests/" + f)
 );
 
-const context = { console, setTimeout, clearTimeout };
+const context = { console, setTimeout, clearTimeout, AbortController };
 context.window = context;
 vm.createContext(context);
 

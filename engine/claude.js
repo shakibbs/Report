@@ -8,6 +8,10 @@
   const FALLBACK_BETA = "server-side-fallback-2026-07-01";
   const NOTICE_ALL = "Pre-written text (live generation unavailable)";
   const NOTICE_SOME = "Some sections use pre-written text (live generation unavailable)";
+  const TIMEOUT_MS = 30000;
+  const MAX_TEXT_CHARS = 700;
+  const MAX_LIST_ITEMS = 6;
+  const MAX_ITEM_CHARS = 220;
   const BANNED_RE = /\b(violat\w*|deny|denie[sd]|denying|approv\w*)\b/gi;
 
   // AI sections per report. kind: "text" → string, "list" → array of strings.
@@ -62,17 +66,22 @@
     return { type: "object", properties, required: sectionKeys(reportType), additionalProperties: false };
   }
 
+  function localDate(d) {
+    return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+  }
+
   function promptInput(company, scores) {
     const rest = Object.assign({}, company);
     delete rest.fallback;
-    return { company: rest, scores, asOf: new Date().toISOString().slice(0, 10) };
+    return { company: rest, scores, asOf: localDate(new Date()) };
   }
 
-  function buildRequest(reportType, company, scores) {
+  function buildRequest(reportType, company, scores, note) {
     const lines = SECTIONS[reportType].map(s => "- " + s.key + ": " + s.guide).join("\n");
     const user = "Report: " + reportType + ", written for " + AUDIENCE[reportType] + ".\n" +
       "Write these sections:\n" + lines + "\n\n" +
-      "Input data (JSON):\n" + JSON.stringify(promptInput(company, scores), null, 2);
+      "Input data (JSON):\n" + JSON.stringify(promptInput(company, scores), null, 2) +
+      (note ? "\n\n" + note : "");
     return {
       model: MODEL,
       max_tokens: MAX_TOKENS,
@@ -95,7 +104,8 @@
 
   function parseResponse(json) {
     if (!json || json.stop_reason === "refusal") return { refusal: true, data: null };
-    const block = (json.content || []).find(b => b.type === "text");
+    const blocks = (json.content || []).filter(b => b.type === "text");
+    const block = blocks[blocks.length - 1];
     if (!block) return { refusal: false, data: null };
     try {
       const data = JSON.parse(block.text);
@@ -108,8 +118,9 @@
   function isValidSection(kind, value) {
     if (kind === "list") {
       if (!Array.isArray(value) || !value.length) return false;
-      if (value.some(v => typeof v !== "string" || !v.trim())) return false;
-    } else if (typeof value !== "string" || !value.trim()) {
+      if (value.length > MAX_LIST_ITEMS) return false;
+      if (value.some(v => typeof v !== "string" || !v.trim() || v.length > MAX_ITEM_CHARS)) return false;
+    } else if (typeof value !== "string" || !value.trim() || value.length > MAX_TEXT_CHARS) {
       return false;
     }
     return findBannedWords(value).length === 0;
@@ -121,8 +132,28 @@
     return out;
   }
 
-  // Spec §8: no key / HTTP error / network error / refusal → all fallback.
-  // Invalid JSON, missing section or banned word → retry once, then fallback per section.
+  // POST with a timeout. Resolves to { ok, status, json } or throws (abort → "network error").
+  async function postOnce(doFetch, opts, note) {
+    const ctl = typeof AbortController === "function" ? new AbortController() : null;
+    const timer = setTimeout(() => { if (ctl) ctl.abort(); }, opts.timeoutMs || TIMEOUT_MS);
+    try {
+      const init = {
+        method: "POST",
+        headers: buildHeaders(opts.apiKey),
+        body: JSON.stringify(buildRequest(opts.reportType, opts.company, opts.scores, note))
+      };
+      if (ctl) init.signal = ctl.signal;
+      const res = await doFetch(API_URL, init);
+      if (!res.ok) return { ok: false, status: res.status };
+      return { ok: true, json: await res.json() };
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  // Spec §8: no key / HTTP error / network error / timeout / refusal → all fallback.
+  // Invalid JSON, missing section, banned word or over-length → retry once, then fallback per section.
+  // An HTTP/network/timeout error on the retry keeps the valid sections from attempt 1.
   async function generateNarrative(opts) {
     const specs = SECTIONS[opts.reportType];
     const fallback = opts.company.fallback[opts.reportType];
@@ -132,18 +163,27 @@
     const doFetch = opts.fetchImpl || ((url, init) => window.fetch(url, init));
 
     const live = {};
+    let errorReason = null;
     for (let attempt = 0; attempt < 2; attempt++) {
+      let note = null;
+      if (attempt > 0) {
+        const missing = specs.filter(s => !(s.key in live)).map(s => s.key);
+        note = "Your previous answer was rejected for: " + missing.join(", ") +
+          " (missing, too long, or used a banned word). Rewrite those sections.";
+      }
       let json;
       try {
-        const res = await doFetch(API_URL, {
-          method: "POST",
-          headers: buildHeaders(opts.apiKey),
-          body: JSON.stringify(buildRequest(opts.reportType, opts.company, opts.scores))
-        });
-        if (!res.ok) return allFallback("API error " + res.status);
-        json = await res.json();
+        const res = await postOnce(doFetch, opts, note);
+        if (!res.ok) {
+          if (attempt === 0) return allFallback("API error " + res.status);
+          errorReason = "API error " + res.status;
+          break;
+        }
+        json = res.json;
       } catch (e) {
-        return allFallback("network error");
+        if (attempt === 0) return allFallback("network error");
+        errorReason = "network error";
+        break;
       }
       const parsed = parseResponse(json);
       if (parsed.refusal) return allFallback("refusal");
@@ -162,8 +202,8 @@
       else { sections[s.key] = fallback[s.key]; fellBack++; }
     }
     if (fellBack === 0) return { sections, source: "live", notice: null, reason: "live" };
-    if (fellBack === specs.length) return { sections, source: "fallback", notice: NOTICE_ALL, reason: "invalid output after retry" };
-    return { sections, source: "mixed", notice: NOTICE_SOME, reason: "some sections failed checks" };
+    if (fellBack === specs.length) return { sections, source: "fallback", notice: NOTICE_ALL, reason: errorReason || "invalid output after retry" };
+    return { sections, source: "mixed", notice: NOTICE_SOME, reason: errorReason || "some sections failed checks" };
   }
 
   CIV.claude = {
