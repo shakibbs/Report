@@ -368,3 +368,4 @@ td.go { color: var(--text-3); font-size: 18px; width: 20px; }
   .rpage { border: 0; box-shadow: none; padding: 0; max-width: none; border-radius: 0; }
   a { color: inherit; }
 }
+.report-btn { width: 100%; min-height: 52px; font-size: 16px; }

@@ -28,7 +28,7 @@
       assertClean(html, c.id);
       assertNoEmptyPanels(html, c.id);
       ["How the suits ended", "Suits per year", "What it’s accused of", "Remediation: fix these first", "Every suit",
-        "Generate a report", "Similar companies", "Why " + c.level].forEach(h =>
+        ">Report</a>", "Similar companies", "Why " + c.level].forEach(h =>
         T.assert(html.indexOf(h) >= 0, c.id + " missing section " + h));
       T.assert(html.indexOf(CIV.ui.esc(CIV.ui.displayName(c.name))) >= 0, c.id + " shows its name");
     });
@@ -81,11 +81,12 @@
     T.assert(html.indexOf("#/companies") >= 0);
   });
 
-  T.test("company page: generate panel lists the report types and links to the report route", () => {
+  T.test("company page: a single Report button links to the report route", () => {
     load();
     const html = CIV.pages.company.render(route("#/company/quiet-lender"));
-    CIV.reportTypes.forEach(t => T.assert(html.indexOf('value="' + t.type + '"') >= 0, t.type));
-    T.assert(html.indexOf('href="#/report/quiet-lender/' + CIV.reportTypes[0].type + '"') >= 0);
+    T.assert(html.indexOf('name="rtype"') < 0, "no report-type radio list");
+    const link = 'href="#/report/quiet-lender/' + CIV.reportTypes[0].type + '">Report</a>';
+    T.assertEqual(html.split(link).length - 1, 2, "Report button in the header and in the side column");
   });
 
   T.test("companies page: filters from the query, count and no-match message", () => {

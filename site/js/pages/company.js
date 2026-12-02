@@ -41,7 +41,7 @@
       "<span>" + sued + "</span>" +
       "</div></div>" +
       '<div class="acts">' + watchButton(c.id) +
-      '<button type="button" class="btn white" data-scroll="gen-panel">Generate report</button></div>' +
+      (reportHref(c) ? '<a class="btn white" href="' + reportHref(c) + '">Report</a>' : "") + "</div>" +
       "</div></div></section>";
   }
 
@@ -151,18 +151,15 @@
       "</div>";
   }
 
+  // The report this company's Report button opens (the first registered report type).
+  function reportHref(c) {
+    const first = (CIV.reportTypes || [])[0];
+    return first ? link("/report/" + c.id + "/" + first.type) : "";
+  }
+
   function genPanel(c) {
-    const types = CIV.reportTypes || [];
-    if (!types.length) return "";
-    const first = types[0];
-    return '<div class="panel gen" id="gen-panel">' +
-      '<div class="hd"><h2>Generate a report</h2></div>' +
-      '<div class="rtypes" role="radiogroup">' + types.map((t, i) =>
-        '<label class="' + (i === 0 ? "on" : "") + '"><input type="radio" name="rtype" value="' + esc(t.type) + '"' + (i === 0 ? " checked" : "") +
-        ' data-label="' + esc(t.label) + '"><b>' + esc(t.label) + "</b><small>" + esc(t.desc || [t.audience, t.pages].filter(Boolean).join(" · ")) + "</small></label>"
-      ).join("") + "</div>" +
-      '<a class="btn primary" id="gen-go" href="' + link("/report/" + c.id + "/" + first.type) + '">Generate ' + esc(first.label) + "</a>" +
-      '<p class="fine">Opens a print-ready report built from this company’s data.</p></div>';
+    const href = reportHref(c);
+    return href ? '<a class="btn primary report-btn" id="gen-panel" href="' + href + '">Report</a>' : "";
   }
 
   function signalPanel(c) {
@@ -200,18 +197,7 @@
       "</div></div>";
   }
 
-  function mount(rootEl) {
-    const panel = rootEl.querySelector("#gen-panel");
-    if (!panel) return;
-    const go = panel.querySelector("#gen-go");
-    panel.addEventListener("change", e => {
-      const input = e.target;
-      if (input.name !== "rtype") return;
-      panel.querySelectorAll(".rtypes label").forEach(l => l.classList.toggle("on", l.contains(input)));
-      go.setAttribute("href", go.getAttribute("href").replace(/[^/]+$/, encodeURIComponent(input.value)));
-      go.textContent = "Generate " + input.getAttribute("data-label");
-    });
-  }
+  function mount() {}
 
   CIV.pages.company = {
     needsCases: true,
