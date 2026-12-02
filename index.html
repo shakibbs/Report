@@ -62,15 +62,25 @@
       $("print").onclick = function () { window.print(); };
 
       async function run() {
+        var button = $("picker").querySelector('button[type="submit"]');
+        button.disabled = true;
         $("status").textContent = "Generating…";
-        var result = await CIV.render.generate($("report"), {
-          companyId: $("company").value,
-          reportType: $("report-type").value,
-          apiKey: localStorage.getItem(KEY)
-        });
-        $("status").textContent = result.source === "live"
-          ? "Narrative written live by Claude."
-          : "Using pre-written text (" + result.reason + ").";
+        try {
+          var result = await CIV.render.generate($("report"), {
+            companyId: $("company").value,
+            reportType: $("report-type").value,
+            apiKey: localStorage.getItem(KEY)
+          });
+          if (!result.stale) {
+            $("status").textContent = result.source === "live"
+              ? "Narrative written live by Claude."
+              : "Using pre-written text (" + result.reason + ").";
+          }
+        } catch (e) {
+          $("status").textContent = "Could not generate: " + (e && e.message ? e.message : e);
+        } finally {
+          button.disabled = false;
+        }
       }
 
       $("picker").onsubmit = function (e) { e.preventDefault(); run(); };
