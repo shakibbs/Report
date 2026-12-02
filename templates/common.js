@@ -66,7 +66,7 @@
   }
 
   function makeMeta(code, companyId, date) {
-    const d = date.toISOString().slice(0, 10);
+    const d = date.getFullYear() + "-" + String(date.getMonth() + 1).padStart(2, "0") + "-" + String(date.getDate()).padStart(2, "0");
     return {
       reportId: "CIV-" + code + "-" + companyId.split("-")[0].toUpperCase() + "-" + d.replace(/-/g, ""),
       version: VERSION,

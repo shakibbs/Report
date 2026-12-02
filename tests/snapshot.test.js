@@ -10,6 +10,12 @@
     T.assert(html.includes("Defendant Snapshot"));
   });
 
+  T.test("snapshot: suits heading is 'Suits on record'", () => {
+    const html = CIV.templates.snapshot(TH.contextFor(CIV.data.getCompany("sunpeak-solar"), "snapshot"));
+    T.assert(html.includes("<h2>Suits on record</h2>"));
+    T.assert(!html.includes("Recent suits"));
+  });
+
   T.test("snapshot: loading state when narrative is pending", () => {
     const html = CIV.templates.snapshot(TH.contextFor(CIV.data.getCompany("sunpeak-solar"), "snapshot", { summary: null }));
     T.assert(html.includes("ai-loading"));

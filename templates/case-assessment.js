@@ -27,26 +27,26 @@
 
   function historyBlock(c) {
     if (!c.cases.length) {
-      return '<p class="empty">No suits on record.</p><p class="small">' +
-        U.esc(CIV.score.scoreCompany(c).factors[0].reason) + "</p>";
+      return '<p class="empty">No suits on record.</p>';
     }
     const byType = {};
     for (const k of c.cases) byType[k.claimType] = (byType[k.claimType] || 0) + 1;
     const open = c.cases.filter(k => k.status === "Open").length;
     const paid = c.cases.reduce((sum, k) => sum + (k.outcomeUsd || 0), 0);
-    return "<p>" + c.cases.length + " suit(s) on record, " + open + " open. Total paid in settlements and judgments: " +
+    return "<p>" + U.esc(c.cases.length) + " suit(s) on record, " + U.esc(open) + " open. Total paid in settlements and judgments: " +
       U.money(paid) + ".</p>" +
       '<table><thead><tr><th>Claim type</th><th>Suits</th></tr></thead><tbody>' +
-      Object.keys(byType).map(t => "<tr><td>" + U.esc(t) + "</td><td>" + byType[t] + "</td></tr>").join("") +
+      Object.keys(byType).map(t => "<tr><td>" + U.esc(t) + "</td><td>" + U.esc(byType[t]) + "</td></tr>").join("") +
       "</tbody></table>";
   }
 
   function oddsBlock(c, all) {
     const mix = outcomeMix(c, all);
     const s = c.severity;
-    return '<p class="small">Based on ' + mix.n + " closed sample case(s) with similar claim types.</p>" +
+    const basis = c.cases.length ? "with similar claim types" : "of all claim types";
+    return '<p class="small">Based on ' + U.esc(mix.n) + " closed sample case(s) " + basis + ".</p>" +
       '<table><thead><tr><th>Outcome</th><th>Cases</th><th>Share</th></tr></thead><tbody>' +
-      mix.rows.map(r => "<tr><td>" + r.status + "</td><td>" + r.count + "</td><td>" + r.pct + "%</td></tr>").join("") +
+      mix.rows.map(r => "<tr><td>" + U.esc(r.status) + "</td><td>" + U.esc(r.count) + "</td><td>" + U.esc(r.pct) + "%</td></tr>").join("") +
       "</tbody></table>" +
       "<p>Severity range for similar claims: low " + U.money(s.lowUsd) + ", median " + U.money(s.medianUsd) +
       ", high " + U.money(s.highUsd) + ".</p>";

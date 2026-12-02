@@ -10,7 +10,7 @@
       U.section("Overall signal level",
         "<p>" + U.levelBadge(ctx.scores.overall) + "</p>" +
         '<ul class="small">' + ctx.scores.factors.map(f => "<li>" + U.esc(f.name) + ": " + U.esc(f.reason) + "</li>").join("") + "</ul>") +
-      U.section("Recent suits", U.casesTable(recent)) +
+      U.section("Suits on record", U.casesTable(recent)) +
       U.section("Summary", U.narrative(ctx.narrative.summary));
     return U.shell("Defendant Snapshot", ctx, body);
   };

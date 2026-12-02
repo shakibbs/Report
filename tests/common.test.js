@@ -1,4 +1,16 @@
 (function () {
+  T.test("templates: AI narrative is HTML-escaped in every report", () => {
+    const evil = "<script>alert(1)</script>";
+    const c = CIV.data.getCompany("sunpeak-solar");
+    for (const r of CIV.reports) {
+      const narrative = {};
+      for (const s of CIV.claude.SECTIONS[r.type]) narrative[s.key] = s.kind === "list" ? [evil] : evil;
+      const html = CIV.templates[r.type](TH.contextFor(c, r.type, narrative));
+      T.assert(html.includes("&lt;script&gt;"), r.type + ": escaped script missing");
+      T.assert(!html.includes("<script>"), r.type + ": raw script present");
+    }
+  });
+
   T.test("common: report registry lists the four reports", () => {
     T.assertEqual(CIV.reports.map(r => r.type).join(","), "snapshot,caseAssessment,signalCard,peMemo");
   });

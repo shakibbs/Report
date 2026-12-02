@@ -25,7 +25,7 @@
       '<table><thead><tr><th>Low</th><th>Median</th><th>High</th></tr></thead><tbody><tr>' +
       "<td>" + U.money(s.lowUsd * mult) + "</td><td>" + U.money(s.medianUsd * mult) + "</td><td>" + U.money(s.highUsd * mult) + "</td>" +
       "</tr></tbody></table>" +
-      '<p class="small">Industry base rate: ' + c.baseRate.industrySuitsPer1000Firms + " suits per 1,000 firms.</p>";
+      '<p class="small">Industry base rate: ' + U.esc(c.baseRate.industrySuitsPer1000Firms) + " suits per 1,000 firms.</p>";
   }
 
   CIV.templates.peMemo = function (ctx) {

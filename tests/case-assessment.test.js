@@ -11,6 +11,13 @@
     T.assert(html.includes("Appendix"), "appendix missing");
   });
 
+  T.test("caseAssessment: company with no cases says all claim types and a single 'No suits' line", () => {
+    const html = CIV.templates.caseAssessment(TH.contextFor(CIV.data.getCompany("tallyfold-software"), "caseAssessment"));
+    T.assert(html.includes("closed sample case(s) of all claim types."), "odds note wrong");
+    T.assert(html.includes("No suits on record."));
+    T.assert(!html.includes("No suits filed in the last 24 months."), "redundant second line present");
+  });
+
   T.test("caseAssessment: outcome mix pools closed cases of the same claim types", () => {
     const mix = CIV.templates.caseAssessment.outcomeMix(
       CIV.data.getCompany("harborline-insurance"), CIV.data.getCompanies());
