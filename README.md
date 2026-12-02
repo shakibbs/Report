@@ -1,30 +1,30 @@
-# CiV Report Generator — Prototype
+# CiV TCPA Index
 
-One fictional company record, printed as four reports: Defendant Snapshot, Case Assessment, Signal Card, PE Diligence Memo.
-All companies, firms and domains are invented. Not legal advice.
+A demo website by Comply iV: every company sued in federal court under the TCPA, with its lawsuit
+history, lawsuit risk level, remediation and reports. Plain HTML, CSS and JavaScript, no framework.
+Not legal advice.
 
 ## Run
-Open `index.html` in Chrome or Edge. Pick a company and a report, click **Generate**, then **Print / Save as PDF**.
+```
+python3 -m http.server 8080 --directory site
+```
+Then open http://localhost:8080.
 
-Without an API key, reports use pre-written text (a banner says so on screen). To use live text, open **Settings**,
-paste a dedicated low-spend-limit Claude API key and click **Save key**. The key stays in this browser only; **Clear key** removes it.
-
-When opened from disk, all local HTML files in the same browser profile share storage, so use a dedicated low-limit key and click Clear key after the demo.
-
-Direct link: `index.html?company=sunpeak-solar&report=caseAssessment` generates immediately.
+## Update the data
+1. In Supabase, export `select * from cases_detail;` as CSV (set the result limit to "No limit").
+2. Convert it and rebuild the site data:
+```
+node scripts/csv-to-source.mjs "path/to/export.csv"   # writes source-data/tcpa-data.js
+node scripts/build-data.mjs                           # writes site/data/*.json
+node scripts/build-data.mjs --check                   # checks counts and that no plaintiff names leak
+```
 
 ## Test
-- `node tests/run-node.js` — full suite in Node (no key needed)
-- open `tests.html` — same suite in the browser
-- `scripts/print-all.sh` — prints all 24 reports to `out/` and checks page limits (needs Chromium and `pdfinfo`)
+`node tests/run-site.js`
 
-## Before a demo
-1. `node tests/run-node.js` passes.
-2. `scripts/print-all.sh` shows 24 `OK` lines.
-3. With the demo key saved, generate each report type once and check the status line says
-   "Narrative written live by Claude." Read the text for invented facts.
-4. Run the demo from your own laptop; do not hand these files to buyers.
-
-## Swapping in real data
-Replace `data/companies.js` with a loader that defines `CIV.data.getCompanies()` and `CIV.data.getCompany(id)`
-returning records in the shape described in `docs/specs/2026-12-02-report-prototype-design.md` §3.
+## Layout
+- `site/`: the website (deployed as-is; `site/data/` is generated)
+- `scripts/`: data conversion and build
+- `source-data/`: source case data (`tcpa-data.js`) and the original TCPA Index portal it came from
+- `tests/`: test runner and tests for `site/js`
+- `docs/specs/`: the site design
