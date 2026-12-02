@@ -4,7 +4,7 @@
   function daysAgo(n) {
     const d = new Date();
     d.setDate(d.getDate() - n);
-    return d.toISOString().slice(0, 10);
+    return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
   }
 
   const COMPANIES = [
@@ -28,7 +28,7 @@
       priorLevel: "Watch",
       fallback: {
         snapshot: {
-          summary: "SunPeak Solar Leads shows Elevated TCPA signals.\nThree suits are on record, two filed in the last 24 months and one still open.\nOne plaintiff firm has filed twice, and public consent and DNC signals are missing."
+          summary: "SunPeak Solar Leads shows Elevated TCPA signals.\nThree suits were filed in the last 24 months, and one is still open.\nOne plaintiff firm has filed twice, and public consent and DNC signals are missing."
         },
         caseAssessment: {
           plaintiffPlaybook: "Halvorsen & Pike LLP has filed two of the three suits on record: one ATDS claim that is still open and one text-message claim that settled for $85,000. The repeat filing suggests the firm is tracking this company's outreach. Expect discovery requests focused on dialing systems, lead sources and consent records.",

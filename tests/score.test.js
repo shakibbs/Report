@@ -11,7 +11,7 @@
   function daysAgo(n) {
     const d = new Date();
     d.setDate(d.getDate() - n);
-    return d.toISOString().slice(0, 10);
+    return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
   }
 
   // cases: array of [daysAgo, firm?]
@@ -66,6 +66,26 @@
     T.assertEqual(level(S()(rec([], { consentLanguage: "no" })), "Public signals"), "Watch");
     T.assertEqual(level(S()(rec([], { consentLanguage: "unclear", optOutWording: "unclear" })), "Public signals"), "Watch");
     T.assertEqual(level(S()(rec([], { dncPolicy: "unclear" })), "Public signals"), "Clear");
+  });
+
+  T.test("score: signals reason does not repeat the factor name", () => {
+    const f = S()(rec([], { consentLanguage: "no", dncPolicy: "no", optOutWording: "unclear" })).factors[3];
+    T.assertEqual(f.reason, "2 of 3 marked no, 1 unclear.");
+  });
+
+  T.test("score: zero cases → firm reason says no suits on record", () => {
+    const f = S()(rec([])).factors[2];
+    T.assertEqual(f.reason, "No suits on record.");
+    T.assertEqual(f.level, "Clear");
+  });
+
+  T.test("score: ages are whole local days (filed today = 0, yesterday = 1)", () => {
+    const asOf = new Date(2026, 11, 2, 23, 30); // local evening
+    const ymd = d => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+    const mk = filed => ({ cases: [{ filed, court: "x", claimType: "ATDS", plaintiffFirm: "A", status: "Open", outcomeUsd: null }],
+      signals: { consentLanguage: "yes", optOutWording: "yes", dncPolicy: "yes" } });
+    T.assert(CIV.score.scoreCompany(mk(ymd(asOf)), asOf).factors[1].reason.includes(" 0 days"), "today should be 0 days");
+    T.assert(CIV.score.scoreCompany(mk("2026-12-01"), asOf).factors[1].reason.includes(" 1 days"), "yesterday should be 1 day");
   });
 
   T.test("score: overall is the highest factor level", () => {

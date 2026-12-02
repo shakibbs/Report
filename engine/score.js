@@ -6,7 +6,10 @@
   const RANK = { Clear: 0, Watch: 1, Elevated: 2 };
 
   function daysSince(dateStr, asOf) {
-    return Math.floor((asOf.getTime() - new Date(dateStr + "T00:00:00Z").getTime()) / DAY_MS);
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dateStr);
+    const filed = m ? new Date(+m[1], +m[2] - 1, +m[3]) : new Date(dateStr);
+    const today = new Date(asOf.getFullYear(), asOf.getMonth(), asOf.getDate());
+    return Math.round((today.getTime() - filed.getTime()) / DAY_MS);
   }
 
   function frequencyFactor(ages) {
@@ -28,6 +31,7 @@
   }
 
   function firmFactor(cases) {
+    if (!cases.length) return { name: "Plaintiff firm", level: "Clear", reason: "No suits on record." };
     const counts = {};
     for (const c of cases) counts[c.plaintiffFirm] = (counts[c.plaintiffFirm] || 0) + 1;
     let topFirm = null;
@@ -45,7 +49,7 @@
     const values = [signals.consentLanguage, signals.optOutWording, signals.dncPolicy];
     const no = values.filter(v => v === "no").length;
     const unclear = values.filter(v => v === "unclear").length;
-    const reason = "Public signals: " + no + " of 3 marked no, " + unclear + " unclear.";
+    const reason = no + " of 3 marked no, " + unclear + " unclear.";
     if (no >= 2) return { name: "Public signals", level: "Elevated", reason };
     if (no === 1 || unclear >= 2) return { name: "Public signals", level: "Watch", reason };
     return { name: "Public signals", level: "Clear", reason };
