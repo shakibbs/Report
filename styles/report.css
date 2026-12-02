@@ -69,7 +69,7 @@ table.facts th { width: 120px; color: var(--muted); font-weight: 600; }
   .controls, .notice, .no-print { display: none !important; }
   #report { padding: 0; }
   .report { box-shadow: none; padding: 0; max-width: none; }
-  .report-foot { position: fixed; bottom: -0.5in; left: 0; right: 0; border-top: 1px solid var(--line); margin: 0; }
+  .report-foot { position: fixed; bottom: 0; left: 0; right: 0; border-top: 1px solid var(--line); margin: 0; }
   .ai-loading { animation: none; }
   .level { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
