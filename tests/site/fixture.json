@@ -1,0 +1,289 @@
+{
+  "meta": {
+    "snapshot": "2026-11-18",
+    "source": "Test fixture (hand-made, not real data)",
+    "totals": {
+      "cases": 10,
+      "companies": 4,
+      "classCases": 3
+    },
+    "outcomeShares": {
+      "drop": 0.1,
+      "set": 0.2,
+      "dis": 0.1,
+      "jdg": 0.1,
+      "open": 0.4,
+      "oth": 0.1
+    },
+    "classShare": 0.3,
+    "medianDaysOpen": 117,
+    "claimsRead": 9,
+    "claimCounts": {
+      "claims_do_not_call_registry": 2,
+      "claims_stop_request_ignored": 1,
+      "claims_prerecorded_or_ai_voice": 1,
+      "claims_autodialer_no_consent": 6
+    },
+    "claimCols": ["claims_do_not_call_registry", "claims_stop_request_ignored", "claims_prerecorded_or_ai_voice", "claims_internal_do_not_call_procedures", "claims_state_mini_tcpa", "claims_autodialer_no_consent", "claims_identification_or_abandoned_call", "claims_reassigned_or_wrong_number", "claims_calling_hours", "claims_junk_fax", "claims_defective_written_consent", "claims_exemption_exceeded"],
+    "claims": [
+      {
+        "col": "claims_do_not_call_registry",
+        "label": "National Do Not Call Registry",
+        "mistake": "Called numbers on the Do Not Call Registry",
+        "bit": 1
+      },
+      {
+        "col": "claims_stop_request_ignored",
+        "label": "Kept calling after a stop request",
+        "mistake": "Kept calling after a stop request",
+        "bit": 2
+      },
+      {
+        "col": "claims_prerecorded_or_ai_voice",
+        "label": "Prerecorded or artificial (AI) voice",
+        "mistake": "Used a prerecorded or AI voice",
+        "bit": 4
+      },
+      {
+        "col": "claims_internal_do_not_call_procedures",
+        "label": "No internal do-not-call procedures",
+        "mistake": "No internal do-not-call policy",
+        "bit": 8
+      },
+      {
+        "col": "claims_state_mini_tcpa",
+        "label": "State mini-TCPA laws",
+        "mistake": "State mini-TCPA claim",
+        "bit": 16
+      },
+      {
+        "col": "claims_autodialer_no_consent",
+        "label": "Autodialer call without consent",
+        "mistake": "Autodialed without consent",
+        "bit": 32
+      },
+      {
+        "col": "claims_identification_or_abandoned_call",
+        "label": "Caller ID or abandoned-call rules",
+        "mistake": "Caller ID missing or abandoned calls",
+        "bit": 64
+      },
+      {
+        "col": "claims_reassigned_or_wrong_number",
+        "label": "Reassigned or wrong number",
+        "mistake": "Called a reassigned or wrong number",
+        "bit": 128
+      },
+      {
+        "col": "claims_calling_hours",
+        "label": "Calls outside permitted hours",
+        "mistake": "Called outside allowed hours",
+        "bit": 256
+      },
+      {
+        "col": "claims_junk_fax",
+        "label": "Junk fax",
+        "mistake": "Sent junk faxes",
+        "bit": 512
+      },
+      {
+        "col": "claims_defective_written_consent",
+        "label": "Defective written consent",
+        "mistake": "Defective written consent",
+        "bit": 1024
+      },
+      {
+        "col": "claims_exemption_exceeded",
+        "label": "Exceeded an exemption",
+        "mistake": "Exceeded an exemption",
+        "bit": 2048
+      }
+    ],
+    "practices": [
+      {
+        "id": "dnc",
+        "col": "claims_do_not_call_registry",
+        "q": "Do you check every calling and texting list against the National Do Not Call Registry at least every 31 days?",
+        "fix": "Scrub every list against the National Do Not Call Registry at least every 31 days and keep proof of each scrub.",
+        "cite": "47 C.F.R. § 64.1200(c)(2)"
+      },
+      {
+        "id": "stop",
+        "col": "claims_stop_request_ignored",
+        "q": "Do you honor every opt-out (STOP replies, \"don't call me\") within 10 business days, through the opt-out methods you have documented?",
+        "fix": "Honor opt-outs within 10 business days. From Nov 25, 2026 the FCC lets you designate exclusive opt-out methods and narrows \"revoke all\": document your methods and route every opt-out into one suppression list.",
+        "cite": "47 C.F.R. § 64.1200(a)(10), (d)(3)"
+      },
+      {
+        "id": "voice",
+        "col": "claims_prerecorded_or_ai_voice",
+        "q": "Do you use prerecorded, artificial or AI-generated voices only with prior express written consent?",
+        "fix": "Get prior express written consent before any prerecorded or AI-voice marketing call. The FCC treats AI-generated voices as artificial voices.",
+        "cite": "47 C.F.R. § 64.1200(a)(2)–(3)"
+      },
+      {
+        "id": "consent",
+        "col": "claims_autodialer_no_consent",
+        "q": "Do you have documented consent for every call or text sent with automated dialing technology?",
+        "fix": "Store consent records (who, when, what they agreed to, and the source) for every number you dial automatically.",
+        "cite": "47 C.F.R. § 64.1200(a)(1)"
+      }
+    ],
+    "levels": {
+      "Elevated": 2,
+      "Watch": 1,
+      "Clear": 1
+    }
+  },
+  "companies": [
+    {
+      "id": "old-suit",
+      "name": "Old Suit Co.",
+      "industry": "Advertising Agencies",
+      "sector": "Professional, Scientific, and Technical Services",
+      "naics": "541810",
+      "state": "New York",
+      "revenueTier": "$10M–$50M",
+      "employeeBand": "50–249",
+      "n": 1,
+      "cls": 0,
+      "first": "2021-05-10",
+      "last": "2021-05-10",
+      "out": {
+        "drop": 0,
+        "set": 1,
+        "dis": 0,
+        "jdg": 0,
+        "open": 0,
+        "oth": 0
+      },
+      "claims": {
+        "claims_autodialer_no_consent": 1
+      },
+      "level": "Clear",
+      "factors": [
+        { "name": "Suit frequency", "level": "Clear", "reason": "No suits filed in the two years to Nov 18, 2026." },
+        { "name": "Recency", "level": "Clear", "reason": "Newest suit filed May 10, 2021, 2018 days before the data snapshot." },
+        { "name": "Repeat litigants", "level": "Clear", "reason": "No plaintiff or law firm appears in more than one suit." },
+        { "name": "Class actions", "level": "Clear", "reason": "No class actions on record." }
+      ]
+    },
+    {
+      "id": "big-caller",
+      "name": "Big Caller Inc.",
+      "industry": "Telemarketing Bureaus and Other Contact Centers",
+      "sector": "Administrative, Support, Waste Mgmt and Remediation",
+      "naics": "561422",
+      "state": "Florida",
+      "revenueTier": "$1B+",
+      "employeeBand": "5,000+",
+      "n": 6,
+      "cls": 3,
+      "first": "2022-02-01",
+      "last": "2026-06-20",
+      "out": {
+        "drop": 1,
+        "set": 1,
+        "dis": 1,
+        "jdg": 1,
+        "open": 2,
+        "oth": 0
+      },
+      "claims": {
+        "claims_do_not_call_registry": 2,
+        "claims_stop_request_ignored": 1,
+        "claims_prerecorded_or_ai_voice": 1,
+        "claims_autodialer_no_consent": 3
+      },
+      "level": "Elevated",
+      "factors": [
+        { "name": "Suit frequency", "level": "Elevated", "reason": "3 suits filed in the two years to Nov 18, 2026." },
+        { "name": "Recency", "level": "Elevated", "reason": "Newest suit filed Jun 20, 2026, 151 days before the data snapshot." },
+        { "name": "Repeat litigants", "level": "Elevated", "reason": "The same plaintiff has sued this company more than once." },
+        { "name": "Class actions", "level": "Elevated", "reason": "2 class actions filed in the two years to Nov 18, 2026." }
+      ]
+    },
+    {
+      "id": "quiet-lender",
+      "name": "Quiet Lender LLC",
+      "industry": "Consumer Lending",
+      "sector": "Finance and Insurance",
+      "naics": "522291",
+      "state": "Texas",
+      "revenueTier": "$1M–$10M",
+      "employeeBand": "10–49",
+      "n": 2,
+      "cls": 0,
+      "first": "2025-08-12",
+      "last": "2026-03-01",
+      "out": {
+        "drop": 1,
+        "set": 0,
+        "dis": 0,
+        "jdg": 0,
+        "open": 1,
+        "oth": 0
+      },
+      "claims": {
+        "claims_autodialer_no_consent": 2
+      },
+      "level": "Elevated",
+      "factors": [
+        { "name": "Suit frequency", "level": "Elevated", "reason": "2 suits filed in the two years to Nov 18, 2026." },
+        { "name": "Recency", "level": "Watch", "reason": "Newest suit filed Mar 1, 2026, 262 days before the data snapshot." },
+        { "name": "Repeat litigants", "level": "Clear", "reason": "No plaintiff or law firm appears in more than one suit." },
+        { "name": "Class actions", "level": "Clear", "reason": "No class actions on record." }
+      ]
+    },
+    {
+      "id": "mystery-holdings",
+      "name": "Mystery Holdings",
+      "industry": null,
+      "sector": null,
+      "naics": null,
+      "state": null,
+      "revenueTier": null,
+      "employeeBand": null,
+      "n": 1,
+      "cls": 0,
+      "first": "2025-06-01",
+      "last": "2025-06-01",
+      "out": {
+        "drop": 0,
+        "set": 0,
+        "dis": 0,
+        "jdg": 0,
+        "open": 0,
+        "oth": 1
+      },
+      "claims": {},
+      "level": "Watch",
+      "factors": [
+        { "name": "Suit frequency", "level": "Watch", "reason": "1 suit filed in the two years to Nov 18, 2026." },
+        { "name": "Recency", "level": "Watch", "reason": "Newest suit filed Jun 1, 2025, 535 days before the data snapshot." },
+        { "name": "Repeat litigants", "level": "Clear", "reason": "No plaintiff or law firm appears in more than one suit." },
+        { "name": "Class actions", "level": "Clear", "reason": "No class actions on record." }
+      ]
+    }
+  ],
+  "cases": {
+    "old-suit": [
+      ["2021-05-10", "2021-09-01", "District Court, E.D. New York", "Avery T. Benchley", "individual", "Settled", 114, 32, "Epsilon Law", "1:21-cv-02345", 1, 7500, null]
+    ],
+    "big-caller": [
+      ["2022-02-01", "2022-08-01", "District Court, N.D. Illinois", "Avery T. Benchley", "class", "Settled", 181, 33, "Alpha Law LLC", "1:22-cv-00101", 1, null, null],
+      ["2023-04-10", "2023-06-01", "District Court, S.D. Florida", null, "individual", "Voluntarily dismissed", 52, 1, "Beta Partners PA", "0:23-cv-60001", 1, null, null],
+      ["2024-09-15", "2025-01-10", "District Court, S.D. Florida", "Morgan K. Dockett", "individual", "Dismissed", 117, 2, "", "0:24-cv-61234", 2, null, null],
+      ["2025-07-01", "2026-01-15", "District Court, C.D. California", "Avery T. Benchley", "class", "Judgment", 198, 36, "Alpha Law LLC; Gamma Defense LLP", "2:25-cv-05555", 1, null, 250000],
+      ["2026-03-03", null, "District Court, N.D. Illinois", null, "class", "Still open", null, -1, "", "1:26-cv-01111", 1, null, null],
+      ["2026-06-20", null, "District Court, D. New Jersey", "Morgan K. Dockett", "individual", "Still open", null, 32, "Delta Firm", "3:26-cv-02222", 1, null, null]
+    ],
+    "quiet-lender": [
+      ["2025-08-12", "2025-10-01", "District Court, W.D. Texas", "Riley P. Gavel", "individual", "Voluntarily dismissed", 50, 32, "Zeta Law", "5:25-cv-00777", 1, null, null],
+      ["2026-03-01", null, "District Court, W.D. Texas", "Riley P. Gavel", "individual", "Still open", null, 32, "Eta Legal", "5:26-cv-00222", 1, null, null]
+    ],
+    "mystery-holdings": [
+      ["2025-06-01", "2025-12-01", "District Court, D. Arizona", null, "individual", "Administrative close", 183, -1, "", "2:25-cv-01999", 1, null, null]
+    ]
+  }
+}
