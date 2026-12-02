@@ -7,7 +7,7 @@
 ## 1. Scope
 
 **In**
-- All companies in the TCPA Index dataset (`source-data/tcpa-data.js`, 9,765 federal TCPA suits, snapshot 2026-11-18), with name variants merged into one company.
+- All companies in the TCPA Index dataset (`source-data/tcpa-data.js`, 10,225 federal TCPA suits (Supabase cases_detail export), snapshot 2026-11-18), with name variants merged into one company.
 - Pages: Dashboard, Companies (search + filters), Company page, Report view (print-ready), plus a demo watchlist kept in the browser (localStorage).
 - Five report types, filled automatically from the company's data: Defendant Snapshot, Case Assessment, Signal Card, PE Diligence Memo, Remediation Plan. The user will later supply their own report designs; templates must be easy to replace one by one.
 - Print / Save as PDF from the report view.
